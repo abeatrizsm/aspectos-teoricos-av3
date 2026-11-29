@@ -1,0 +1,12 @@
+// receita valida: se dentro de enquanto, ou / nao / menos unario
+receita brigadeiro
+    ingrediente leite = 1;
+    ingrediente mexidas = 0;
+    enquanto (nao (mexidas == 10)) {
+        mexidas = mexidas + 1;
+        se (mexidas == 5 ou mexidas == 10) {
+            servir(-mexidas);
+        }
+    }
+    servir(leite);
+fim

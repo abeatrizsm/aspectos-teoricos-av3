@@ -1,0 +1,99 @@
+import java_cup.runtime.*;
+import java.util.*;
+
+parser code {:
+    scanner s;
+    parser(scanner s){ this.s=s; }
+
+    public LinkedHashMap<String, int[]> tabela = new LinkedHashMap<>();
+
+    public void syntax_error(Symbol t) {
+        Main.erro(t.left, t.right, "Erro sintatico: nao esperava '" + t.value + "'");
+    }
+
+    public void unrecovered_syntax_error(Symbol t) throws Exception {
+        throw new Exception("o parser nao conseguiu se recuperar");
+    }
+:}
+
+action code {:
+    void declara(String nome, int linha, int coluna) {
+        if (parser.tabela.containsKey(nome))
+            Main.erro(linha, coluna, "Erro semantico: ingrediente '" + nome + "' ja foi declarado na linha " + parser.tabela.get(nome)[0]);
+        else
+            parser.tabela.put(nome, new int[]{linha, coluna, 0});
+    }
+
+    void usa(String nome, int linha, int coluna) {
+        if (parser.tabela.containsKey(nome))
+            parser.tabela.get(nome)[2]++;
+        else
+            Main.erro(linha, coluna, "Erro semantico: ingrediente '" + nome + "' nao foi declarado");
+    }
+
+    String recua(String s) {
+        if (s.isEmpty()) return "|  (vazio)";
+        return "|  " + s.replace("\n", "\n|  ");
+    }
+:}
+
+scan with {: return s.next_token(); :};
+
+terminal            SEMI, PLUS, MINUS, TIMES, DIVIDE, UMINUS, LPAREN, RPAREN;
+terminal            LBRACE, RBRACE, ASSIGN, LT, GT, EQ, NEQ, AND, OR, NOT;
+terminal            RECEITA, FIM, INGREDIENTE, SE, SENAO, ENQUANTO, SERVIR;
+terminal Integer    NUMBER;
+terminal String     ID;
+
+non terminal String     receita, cmd_list, cmd, expr;
+
+precedence left OR;
+precedence left AND;
+precedence left EQ, NEQ, LT, GT;
+precedence left PLUS, MINUS;
+precedence left TIMES, DIVIDE;
+precedence left UMINUS, NOT;
+
+start with receita;
+
+receita   ::= RECEITA ID:n cmd_list:l FIM       {: RESULT = "RECEITA " + n + "\n" + recua(l); :}
+;
+
+cmd_list  ::= cmd_list:l cmd:c                  {: RESULT = l.isEmpty() ? c : l + "\n" + c; :}
+            |                                   {: RESULT = ""; :}
+;
+
+cmd       ::= INGREDIENTE ID:id SEMI
+                {: declara(id, idleft, idright); RESULT = "INGREDIENTE " + id; :}
+            | INGREDIENTE ID:id ASSIGN expr:e SEMI
+                {: declara(id, idleft, idright); RESULT = "INGREDIENTE " + id + " = " + e; :}
+            | ID:id ASSIGN expr:e SEMI
+                {: usa(id, idleft, idright); RESULT = "MUDA " + id + " = " + e; :}
+            | SE LPAREN expr:e RPAREN LBRACE cmd_list:l RBRACE
+                {: RESULT = "SE " + e + "\n" + recua(l); :}
+            | SE LPAREN expr:e RPAREN LBRACE cmd_list:l1 RBRACE SENAO LBRACE cmd_list:l2 RBRACE
+                {: RESULT = "SE " + e + "\n" + recua(l1) + "\nSENAO\n" + recua(l2); :}
+            | ENQUANTO LPAREN expr:e RPAREN LBRACE cmd_list:l RBRACE
+                {: RESULT = "ENQUANTO " + e + "\n" + recua(l); :}
+            | SERVIR LPAREN expr:e RPAREN SEMI
+                {: RESULT = "SERVIR " + e; :}
+            | error SEMI
+                {: RESULT = "(comando com erro)"; :}
+;
+
+expr      ::= expr:e1 PLUS   expr:e2        {: RESULT = "(" + e1 + " + " + e2 + ")"; :}
+            | expr:e1 MINUS  expr:e2        {: RESULT = "(" + e1 + " - " + e2 + ")"; :}
+            | expr:e1 TIMES  expr:e2        {: RESULT = "(" + e1 + " * " + e2 + ")"; :}
+            | expr:e1 DIVIDE expr:e2        {: RESULT = "(" + e1 + " / " + e2 + ")"; :}
+            | expr:e1 LT     expr:e2        {: RESULT = "(" + e1 + " < " + e2 + ")"; :}
+            | expr:e1 GT     expr:e2        {: RESULT = "(" + e1 + " > " + e2 + ")"; :}
+            | expr:e1 EQ     expr:e2        {: RESULT = "(" + e1 + " == " + e2 + ")"; :}
+            | expr:e1 NEQ    expr:e2        {: RESULT = "(" + e1 + " != " + e2 + ")"; :}
+            | expr:e1 AND    expr:e2        {: RESULT = "(" + e1 + " e " + e2 + ")"; :}
+            | expr:e1 OR     expr:e2        {: RESULT = "(" + e1 + " ou " + e2 + ")"; :}
+            | MINUS expr:e                  {: RESULT = "(-" + e + ")"; :}     %prec UMINUS
+            | NOT expr:e                    {: RESULT = "(nao " + e + ")"; :}  %prec NOT
+            | LPAREN expr:e RPAREN          {: RESULT = e; :}
+            | NUMBER:n                      {: RESULT = "" + n; :}
+            | ID:id                         {: usa(id, idleft, idright); RESULT = id; :}
+;

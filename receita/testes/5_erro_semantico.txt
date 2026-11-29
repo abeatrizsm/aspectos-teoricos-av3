@@ -1,0 +1,11 @@
+// erros semanticos: ingrediente nao declarado e declarado duas vezes
+receita lasanha
+    ingrediente queijo = 2;
+    ingrediente queijo = 3;
+    molho = 1;
+    ingrediente massa = massa + 1;
+    ingrediente sal;
+    se (tomate > 0) {
+        servir(queijo);
+    }
+fim

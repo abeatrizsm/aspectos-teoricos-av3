@@ -1,0 +1,33 @@
+import java_cup.runtime.*;
+import java.io.*;
+
+parser code {:
+    scanner s;
+    parser(scanner s){ this.s=s; }
+:}
+
+scan with {: return s.next_token(); :};
+
+terminal            SEMI, PLUS, MINUS, TIMES, UMINUS, LPAREN, RPAREN;
+terminal Integer    NUMBER;
+
+non terminal            expr_list;
+non terminal Integer    expr;
+
+precedence left PLUS, MINUS; // (precedencia sempre esquerda porque a linguagem cresce pros dois lados )
+precedence left TIMES;
+precedence left UMINUS;
+
+expr_list ::= expr_list expr:e SEMI         {: System.out.println(e);:} // sempre comeca uma expression list - (2+2)*3+4; <- uma expressao; (2+2)*3+4;2+3;2*2; -> expression list
+            | expr:e SEMI                   {: System.out.println(e);:} // L -> L E; | E;
+;
+expr      ::= expr:e1 PLUS  expr:e2         {: RESULT = e1+e2;       :} // E -> E + E |
+             | expr:e1 MINUS expr:e2        {: RESULT = e1-e2;       :} // E -> E - E |
+             | expr:e1 TIMES expr:e2        {: RESULT = e1*e2;       :} // E -> E * E |
+             | MINUS expr:e                 {: RESULT = -e;          :} // E -> - E |
+  	     %prec UMINUS
+       | LPAREN expr:e RPAREN	         {: RESULT = e;           :}
+       | NUMBER:n	                     {: RESULT = n;           :}
+             ;
+// com exemplo: L -> E; -> E+E -> E*E+E -> (E)*E+E; -> (E+E)*E+E; ->*4 (2+2)*3+4
+// AQUI É ONDE EU VEJO O SENTIDO!

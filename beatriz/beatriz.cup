@@ -1,0 +1,59 @@
+import java_cup.runtime.*;
+import java.util.*;
+
+parser code {:
+    scanner s;
+    parser(scanner s){ this.s=s; }
+    public HashMap<String, Integer> memoria = new HashMap<>();
+    public boolean emCena = true;
+:}
+
+action code {:
+    Integer valor(String nome, int linha) {
+        if (!parser.memoria.containsKey(nome)) {
+            System.out.println("Beatriz nao conhece '" + nome + "' (linha " + linha + ") :(");
+            return 0;
+        }
+        return parser.memoria.get(nome);
+    }
+:}
+
+scan with {: return s.next_token(); :};
+
+terminal            SEMI, PLUS, MINUS, TIMES, UMINUS, LPAREN, RPAREN;
+terminal            BIA, BE, BEATRIZ, ATRIZ, GT, LT, EQ;
+terminal Integer    NUMBER;
+terminal String     ID;
+
+non terminal            lista, cmd, acao;
+non terminal Integer    expr;
+
+precedence left GT, LT, EQ;
+precedence left PLUS, MINUS;
+precedence left TIMES;
+precedence left UMINUS;
+
+lista ::= lista cmd | cmd ;
+
+cmd   ::= BIA ID:x BE expr:e SEMI                   {: parser.memoria.put(x, e); :}
+        | acao
+        | BE expr:c ATRIZ                           {: parser.emCena = c != 0;
+                                                       if (!parser.emCena) System.out.println("(a atriz ficou no camarim)"); :}
+          acao                                      {: parser.emCena = true; :}
+;
+
+acao  ::= ID:x BE expr:e SEMI                       {: valor(x, xleft); if (parser.emCena) parser.memoria.put(x, e); :}
+        | BEATRIZ LPAREN expr:e RPAREN SEMI         {: if (parser.emCena) System.out.println("Beatriz diz: " + e); :}
+;
+
+expr  ::= expr:e1 PLUS  expr:e2         {: RESULT = e1+e2; :}
+        | expr:e1 MINUS expr:e2         {: RESULT = e1-e2; :}
+        | expr:e1 TIMES expr:e2         {: RESULT = e1*e2; :}
+        | expr:e1 GT expr:e2            {: RESULT = e1 > e2 ? 1 : 0; :}
+        | expr:e1 LT expr:e2            {: RESULT = e1 < e2 ? 1 : 0; :}
+        | expr:e1 EQ expr:e2            {: RESULT = e1.equals(e2) ? 1 : 0; :}
+        | MINUS expr:e                  {: RESULT = -e;    :}  %prec UMINUS
+        | LPAREN expr:e RPAREN          {: RESULT = e;     :}
+        | NUMBER:n                      {: RESULT = n;     :}
+        | ID:x                          {: RESULT = valor(x, xleft); :}
+;

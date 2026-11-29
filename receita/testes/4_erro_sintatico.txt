@@ -1,0 +1,9 @@
+// erros sintaticos: o parser pula ate o ; e continua
+receita torta
+    ingrediente maca = 4;
+    ingrediente massa = 2;
+    maca = maca * / 2;
+    massa = (maca + 1;
+    servir(maca massa);
+    servir(massa);
+fim

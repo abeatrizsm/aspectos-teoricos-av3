@@ -1,0 +1,17 @@
+receita bolo
+    ingrediente ovos = 3;
+    ingrediente farinha = 2 * (ovos + 1);
+    ingrediente forno;
+    forno = 180;
+
+    se (ovos > 2 e farinha < 10) {
+        servir(farinha);
+    } senao {
+        servir(0);
+    }
+
+    enquanto (forno > 100) {
+        forno = forno - 20;
+    }
+    servir(forno);
+fim

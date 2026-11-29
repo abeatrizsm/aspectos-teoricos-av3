@@ -1,0 +1,10 @@
+bia idade be 20;
+bia sorvete be 3;
+beatriz(idade);
+
+be idade > 18 atriz beatriz(idade * 2 - sorvete);
+be idade < 10 atriz beatriz(0);
+be sorvete == 3 atriz sorvete be sorvete + 1;
+
+beatriz(sorvete);
+beatriz(chocolate);

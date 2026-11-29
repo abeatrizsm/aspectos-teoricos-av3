@@ -1,0 +1,6 @@
+// erro lexico: @ e $ nao existem na linguagem
+receita pudim
+    ingrediente acucar = 5 @;
+    ingrediente $ovos = 4;
+    servir(acucar + ovos);
+fim
