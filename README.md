@@ -86,10 +86,7 @@ java -version
 javac -version
 ```
 
-Se os dois mostrarem a versão, está pronto. Se não, instale:
-
-- Mac: `brew install openjdk` ou pelo site [adoptium.net](https://adoptium.net)
-- Windows e Linux: pelo site [adoptium.net](https://adoptium.net)
+Se os dois mostrarem a versão, está pronto. Se não, instale.
 
 Não precisa instalar o JFlex nem o CUP, eles já estão na pasta `lib/` de cada projeto.
 
