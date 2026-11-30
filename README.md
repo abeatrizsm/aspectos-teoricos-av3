@@ -1,8 +1,8 @@
 # Linguagem Receita
 
-Trabalho 3 de Compiladores: analisador léxico, sintático e semântico feito com JFlex e CUP.
+Trabalho 3: analisador léxico, sintático e semântico feito com JFlex e CUP.
 
-É uma mini-linguagem para escrever receitas de cozinha. Os ingredientes são as variáveis, a despensa é a tabela de símbolos e `servir(...)` mostra o resultado na tela.
+Implementei uma mini-linguagem para escrever receitas de cozinha. Os ingredientes são as variáveis, a despensa é a tabela de símbolos e `servir(...)` mostra o resultado na tela.
 
 ```
 receita bolo
@@ -27,7 +27,7 @@ O analisador lê a receita e mostra:
 - a tabela de símbolos (a "despensa");
 - os erros léxicos, sintáticos e semânticos, com linha e coluna.
 
-## O que tem em cada pasta
+## Estrutura do projeto
 
 ```
 aspectos-teoricos-av3/
@@ -116,7 +116,7 @@ chmod +x run.sh cleanup.sh
 
 O `chmod` só precisa ser feito na primeira vez.
 
-O `./run.sh` faz tudo sozinho:
+O `./run.sh`:
 
 1. apaga os arquivos gerados antes;
 2. gera o analisador léxico com o JFlex (`scanner.java`);
@@ -131,7 +131,7 @@ Para rodar só um arquivo, ou uma receita sua, passe o nome dele:
 ./run.sh minha_receita.txt
 ```
 
-### 4. Rodar os outros (opcional)
+### 4. Rodar o outro
 
 Beatriz (roda o exemplo `oi.bia`):
 
@@ -140,16 +140,6 @@ cd ../beatriz
 chmod +x run.sh cleanup.sh
 ./run.sh
 ```
-
-Calculadora da aula (depois digite contas como `2+2;` e `exit` para sair):
-
-```bash
-cd ../aula
-chmod +x run.sh cleanup.sh
-./run.sh
-```
-
-No Windows, rode os comandos no Git Bash ou no WSL.
 
 ## Exemplo de saída
 
@@ -205,4 +195,4 @@ Resultado: RECEITA REJEITADA (4 erro(s))
 | Comparação e lógica | `<  >  ==  !=  e  ou  nao` |
 | Comentário | `// isso é ignorado` |
 
-A gramática formal, as regras semânticas e todos os testes estão no relatório ([trabalho_aspectos_av3.pdf](trabalho_aspectos_av3.pdf)).
+A gramática formal e as regras semânticas estão no relatório ([trabalho_aspectos_av3.pdf](trabalho_aspectos_av3.pdf)).
